@@ -29,6 +29,7 @@ const selfAuthorKeys = new Set(
 const rows = items.map((item) => ({
   ...item,
   titleHref: item.doi ? `https://doi.org/${item.doi}` : item.url,
+  selfAuthor: item.authors.find((author) => selfAuthorKeys.has(author.trim().toLowerCase())),
 }));
 ---
 
@@ -36,7 +37,7 @@ const rows = items.map((item) => ({
   items.length === 0 ? (
     <p class="meta">No publications yet.</p>
   ) : (
-    <ul class="pubs" class:list={[{ compact }]}>
+    <ul class="pubs" class:list={[{ compact }]} lang="en">
       {rows.map((item) => (
         <li>
           <div class="year">{item.year}</div>
@@ -55,22 +56,33 @@ const rows = items.map((item) => ({
               )}
             </p>
             <p class="pub-authors">
-              {item.authors.map((author, index) => (
+              {compact ? (
                 <>
-                  {index > 0 && ', '}
-                  {selfAuthorKeys.has(author.trim().toLowerCase()) ? (
-                    <span class="me">{author}</span>
-                  ) : (
-                    author
+                  {item.authors[0] && (
+                    <span class:list={[{ me: item.authors[0] === item.selfAuthor }]}>{item.authors[0]}</span>
                   )}
+                  {item.authors.length > 1 && ' et al.'}
                 </>
-              ))}
+              ) : (
+                item.authors.map((author, index) => (
+                  <>
+                    {index > 0 && ', '}
+                    {selfAuthorKeys.has(author.trim().toLowerCase()) ? (
+                      <span class="me">{author}</span>
+                    ) : (
+                      author
+                    )}
+                  </>
+                ))
+              )}
               {roleLabel[item.authorRole] && (
-                <span class="role">{roleLabel[item.authorRole]}</span>
+                <span class="role">
+                  {compact && item.selfAuthor && item.selfAuthor !== item.authors[0] && `${item.selfAuthor} · `}{roleLabel[item.authorRole]}
+                </span>
               )}
             </p>
             <p class="pub-venue">
-              <em>{item.venue}</em>, {item.year}
+              <em>{item.venue}</em>{!compact && `, ${item.year}`}
               {(item.doi || item.pdf || item.code) && (
                 <span class="links">
                   {item.doi && (
@@ -136,7 +148,7 @@ const rows = items.map((item) => ({
 
   .pubs > li {
     display: grid;
-    grid-template-columns: 3.25rem 1fr;
+    grid-template-columns: 3.25rem minmax(0, 1fr);
     gap: 0 1rem;
     padding: 0.9rem 0;
     border-bottom: 1px solid var(--border);
@@ -152,9 +164,10 @@ const rows = items.map((item) => ({
 
   .year {
     font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
     font-size: var(--step-1);
-    color: var(--text-muted);
-    padding-top: 0.2rem;
+    color: var(--text-faint);
+    padding-top: 0.15rem;
   }
 
   .pub-title {
@@ -202,10 +215,24 @@ const rows = items.map((item) => ({
   .role {
     font-family: var(--font-sans);
     font-size: 0.75rem;
+    font-weight: 500;
     color: var(--accent);
-    border: 1px solid var(--border);
-    padding: 0.02rem 0.35rem;
-    margin-left: 0.4rem;
+    border: 0.5px solid color-mix(in srgb, var(--accent) 34%, transparent);
+    background: transparent;
+    border-radius: 6px;
+    padding: 0.08rem 0.45rem;
+    margin-left: 0.45rem;
     white-space: nowrap;
+  }
+
+  @media (max-width: 34rem) {
+    .pubs > li {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0.15rem;
+    }
+
+    .year {
+      padding-top: 0;
+    }
   }
 </style>

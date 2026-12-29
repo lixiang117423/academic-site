@@ -2,7 +2,7 @@
 
 用法：
     /Users/lixiang/miniforge3/envs/python/bin/python3 \
-        /Users/lixiang/NutstoreFiles/03.编程相关/my_academic_web/scripts/sync_publications.py
+        /Users/lixiang/Work/02_software/05_myapp/web/my_academic_web/scripts/sync_publications.py
 
 输出字段必须与 src/content.config.ts 的 publicationItem schema 逐字段一致；
 新增字段时两处同时改，否则 Astro 构建会因 zod 校验失败而报错。
@@ -17,7 +17,7 @@ from pathlib import Path
 
 import bibtexparser
 
-PROJECT_ROOT = Path("/Users/lixiang/NutstoreFiles/03.编程相关/my_academic_web")
+PROJECT_ROOT = Path("/Users/lixiang/Work/02_software/05_myapp/web/my_academic_web")
 BIB_PATH = PROJECT_ROOT / "content" / "publications.bib"
 OUT_PATH = PROJECT_ROOT / "content" / "publications.json"
 

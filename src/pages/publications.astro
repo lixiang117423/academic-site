@@ -1,13 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PublicationList from '../components/PublicationList.astro';
-import { listPublications } from '../lib/data-source';
+import { getSiteProfile, listPublications } from '../lib/data-source';
 import type { Publication } from '../lib/types';
 
-const all = await listPublications();
+const [site, all] = await Promise.all([getSiteProfile(), listPublications()]);
 
-// 覆盖 type 枚举的全部取值：任何一类都不能被静默丢弃。
-// 版式与分组顺序参照 docs/design-mockups/01_页面设计_初稿.html 的 id="pubs" 一节。
 const sections: { key: Publication['type']; heading: string }[] = [
   { key: 'journal', heading: 'Journal articles' },
   { key: 'conference', heading: 'Conference papers' },
@@ -28,35 +26,26 @@ const grouped = sections
 ---
 
 <BaseLayout locale="en" title="Publications">
-  <h1>Publications</h1>
-  <p class="lead">
-    Generated from <code>content/publications.bib</code>, sorted by year
-    (newest first).
-  </p>
+  <header class="page-header">
+    <h1>Publications</h1>
+    {all.length > 0 && (
+      <p class="meta">{all.length} entries · reverse chronological</p>
+    )}
+  </header>
 
   {grouped.length === 0 && (
-    <p class="meta">
-      No publications yet. Add entries to <code>content/publications.bib</code>
-      and run <code>scripts/sync_publications.py</code>.
-    </p>
+    <section class="surface-card">
+      <p class="meta">No publications yet.</p>
+    </section>
   )}
 
   {grouped.map((section) => (
-    <>
-      <h2>{section.heading}</h2>
-      <PublicationList items={section.items} locale="en" />
-    </>
+    <section class="surface-card">
+      <div class="section-head">
+        <h2>{section.heading}</h2>
+        <span class="section-count">{section.items.length}</span>
+      </div>
+      <PublicationList items={section.items} locale="en" selfAuthors={site.selfAuthors} />
+    </section>
   ))}
 </BaseLayout>
-
-<style>
-  h1 {
-    font-size: var(--step3);
-    margin-block: 3rem 1rem;
-  }
-
-  h2 {
-    font-size: var(--step2);
-    margin-block: 2.5rem 0.5rem;
-  }
-</style>

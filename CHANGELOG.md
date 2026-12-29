@@ -2,6 +2,48 @@
 
 > 时间取本机真实时钟（Asia/Shanghai），格式 `YYYY-MM-DD HH:MM`，倒序记录。
 
+## 2026-12-30 07:06 — 新增 2026 JAFC 共一第二在线论文并同步更新 GitHub Pages、腾讯云 `/web/` 与应用
+
+- **新增论文题录（`content/publications.bib` → `content/publications.json`）**：追加 `ma2026jafc`（Linna Ma, **Xiang Li**#, Yi Li#, ..., Yingbin Li*, *Journal of Agricultural and Food Chemistry*, 2026, Articles ASAP, DOI `10.1021/acs.jafc.6c10999`，Crossref `published-online: 2026-12-29` 核验通过），`annotation` 设为 `featured, co-first`；重跑 `scripts/sync_publications.py`，全站论文增至 10 条（9 篇期刊论文 + 1 篇预印本），首页中英文「精选论文 / Selected publications」与 `/publications` 均同步展示。
+- **重生成中英文简历 PDF（`public/cv/cv-en.pdf`、`public/cv/cv-zh.pdf`）**：旧版先备份至 `tmp/cv_backup_20261230-070140/`（双哈希一致）；以 `scripts/build_cv_pdf.py --force` 按 10 条论文题录重生成新版 PDF（`cv-en.pdf` 142,923 B，`cv-zh.pdf` 343,319 B，中文字体已内嵌），核验中英 HTML 中均包含 DOI、加粗本人姓名与共一标注。
+- **工程配置与文档同步**：`.gitignore` 新增 `tmp/` 忽略项；更新 `README.md` 与 `项目文件记录.md` 论文数量及本地/服务器路径登记。
+- **本地验证**：`pytest tests/test_sync_publications.py` 4/4 通过；`astro sync && tsc --noEmit` 0 错误；`pnpm test` 43/43 通过；双目标构建（GitHub `/academic-site` 与腾讯云 `/web`）各产出 12 页 24 文件，独立核验首页与论文页均含 `10.1021/acs.jafc.6c10999`、`10 entries · reverse chronological`、`Journal articles` 计数 `9` 及 10 处 `<span class="me">Li, Xiang</span>`，腾讯云构建零 `/academic-site` 残留，CV PDF 与源文件双哈希一致。
+- **腾讯云 `/web/` 与关联应用同步**：
+  - 发布前整站备份至 `tsy:/srv/sites/backups/web-pre-jafc2026-20261230-070553`（26/26 文件 MD5 + SHA-256 一致）；`rsync --checksum` 发布后 24/24 文件与本地构建件双哈希一致；
+  - 同步补齐云端「文章发表」应用（`tsy:/srv/sites/paper/server/data/papers.json`）中 `paper-053deb45` 的 `publishedDate: "2026-12-29"`、完整通讯作者单位与上线时间轴（备份至 `tsy:/srv/sites/backups/papers-pre-jafc2026-20261230-070553.json`，双哈希一致，revision `93 -> 94`，其余 24 篇零改动）；
+  - 本次一并提交前期 12 月视觉/布局改动（含 `public/dudu.jpg`）与本次论文更新并推送至 GitHub `main`，触发 GitHub Actions 同步发布 GitHub Pages（`https://lixiang117423.github.io/academic-site/`）与腾讯云 `/web/`。
+
+## 2026-12-22 09:47 — 全站 Unslop + Apple HIG 视觉打磨并发布至腾讯云 `/web/`（未推送 GitHub）
+
+- **全站设计语言统一与深浅色同步**：在 `src/styles/tokens.css` 补齐显式 `:root[data-theme="dark"]` / `"light"` 变量映射以支持桌面端工作台嵌入视图深浅色无缝切换；在 `src/styles/global.css` 统一 CJK `line-break: strict`、`text-wrap: balance`、4px 圆角/间距刻度与共享 `.surface-card` / `.page-header` / `.section-head` / `.action-btn` 语义基础组件。
+- **首页与各子页精修**：
+  - 首页（`HomeContent.astro`）：移除主 CTA 按钮彩色蓝色光晕投影，将 `.projects` 扁平化为发丝线分隔网格并适配奇数末尾跨栏。
+  - 论文页（`pages/publications.astro`、`PublicationList.astro`）：修复此前未传入 `selfAuthors={site.selfAuthors}` 导致本人姓名未加粗的问题；角色标签改为克制描边样式并统一等宽年份对齐。
+  - 关于/研究/软件/简历/404 页（`AboutContent.astro`、`ResearchContent.astro`、`SoftwareContent.astro`、`CvContent.astro`、`404.astro`、`SiteNav.astro`、`LangSwitch.astro`、`SiteFooter.astro`）：统一收口至 `.surface-card` 层次；简历时间栏加宽至 `11.25rem` 并强制 `white-space: nowrap`，彻底消除中英文桌面端年份区间折行问题。
+- **本地验证与腾讯云发布记录**：`pnpm test` 43/43 通过；`pnpm build:tencent` 构建退出码 0；Playwright 19 张浅色/深色/移动端截图零报错、零横向溢出；独立视觉审计代理目视复核最终截图 `PASS`。仅发布至腾讯云 `txy:/srv/sites/web/`（未推送 GitHub Pages）：发布前整站备份至 `/srv/sites/backups/web-pre-unslop-20261222-094551`，`rsync --checksum` 同步后 24/24 文件 MD5 + SHA-256 双哈希一致；公网 9 个页面/资源（`/web/`、`/web/zh/`、`/web/about/`、`/web/research/`、`/web/publications/`、`/web/software/`、`/web/cv/`、`/web/zh/cv/`、`/web/dudu.jpg`）均为 `200`，回读确认本人姓名 `<span class="me">` 与 `data-theme` 深色变量已生效。
+
+## 2026-12-21 09:22 — 迁入 `05_myapp/web/my_academic_web` 并修正本地路径
+
+- 使用同卷原子 `mv -n` 由 `/Users/lixiang/Work/02_software/02_web_apps/my_academic_web` 迁入 `/Users/lixiang/Work/02_software/05_myapp/web/my_academic_web`，3 项锚点文件双哈希与 Git 状态（`main@9849ecf`）一致。
+- 同步将 `AGENTS.md`、`scripts/sync_publications.py` 与 `scripts/build_cv_pdf.py` 中残留的旧 `NutstoreFiles` 路径更新为新根目录 `/Users/lixiang/Work/02_software/05_myapp/web/my_academic_web`。
+
+## 2026-12-10 14:23 — 移除论文页构建说明，软件安装命令可一键复制
+
+- 论文页删除面向维护者的构建说明，保留全部 9 条题录与原链接。中英文软件页的 5 条原有安装命令加复制按钮；HTTPS 优先使用 Clipboard API，HTTP 使用兼容复制。若自动复制失败，选中命令并提示手动复制。
+- 43 项测试、TypeScript 检查通过，两套目标各构建 12 页。Chromium 验证现代和 HTTP 兼容复制、命令原文、375 px 手机布局及键盘失败回退。仅向腾讯云更新 3 个页面；服务器 22/22 文件通过 MD5 和 SHA-256 校验，3 个公网目标页面均为 200。原页面备份 `/home/ubuntu/my_web_backups/software-copy-20261210-142245`，双哈希一致；GitHub Pages 未更新。日志：`/Users/lixiang/tmp/my_academic_web_20261210_home_refresh/software-copy-release/`。
+
+## 2026-12-10 14:13 — 加宽桌面站点版心
+
+- 站点外框由 `40rem` 加至 `56rem`。1440 px 浏览器视口下，扣除左右内边距的可用内容宽度由 600 px 增至 856 px；简介和研究正文另设行宽上限，375 px 手机排版不变，嘟嘟维持圆形显示。
+- 43 项测试、TypeScript 检查通过，两套目标各生成 12 页，页面链接均未变化。仅发布腾讯云 `/web/`；服务器 22/22 文件与发布件双哈希一致，公网 14 个路径复核通过。旧 12 页备份至 `/home/ubuntu/my_web_backups/wide-desktop-20261210-141210`，双哈希核验通过；GitHub Pages 未发布。日志与清单：`/Users/lixiang/tmp/my_academic_web_20261210_home_refresh/wide-desktop-release/`。
+
+## 2026-12-10 14:07 — 嘟嘟圆形插画与首页改版发布到腾讯云
+
+- 首页使用用户提供的嘟嘟坐姿插画，以 CSS 只显示原图中央圆形；原 JPEG 未裁切、未重编码。首屏突出研究方向与简历入口，两个代表方向直达对应段落；首页论文缩短作者行，论文页保留完整作者名单。窄屏语言切换与站点名同排，年份移到论文标题上方。
+- 验收：Node `v26.13.1`、pnpm `11.21.0`、Astro `5.18.2`；`pnpm test` 43/43，`pnpm exec astro sync` 后 `pnpm exec tsc --noEmit --incremental false` 通过；`pnpm build --outDir` 和 `pnpm build:tencent --outDir` 各生成 12 页。浏览器复核深色桌面、375 px 中文和 320 px 英文布局、研究锚点及键盘焦点。
+- 发布范围：仅 `/home/ubuntu/my_web/`，校验后用 `rsync --checksum --no-times --backup` 更新 12 页并新增 `dudu.jpg`，未删除远端文件。服务器 22/22 文件与本地的 MD5、SHA-256 一致；旧 12 页备份 `/home/ubuntu/my_web_backups/dudu-circle-20261210-140558`，双哈希一致。公网 20 个入口或资源均为 200；HTML 核验仅剔除服务器原有的「返回导航」注入后比对。根路径与 `/home`、`/login` 行为不变，GitHub Pages 未发布。
+- 校验清单与日志：`/Users/lixiang/tmp/my_academic_web_20261210_home_refresh/dudu-circle-release/`（`release.md5`、`release.sha256`、`public-check-final.log`、构建及发布日志）。未发布的大豆试稿保存在该目录的上一级 `unpublished-wild-soybean.webp`，未进入站点。
+
 ## 2026-11-19 09:34 — 修正腾讯云路径：学术主页固定为 `/web/`
 
 - **用户约束**：`http://134.175.142.146/` 与 `/home` 等路径属于既有应用，学术主页只能在 `http://134.175.142.146/web/`，不得占用根路径。上一条按根路径部署的方案作废。

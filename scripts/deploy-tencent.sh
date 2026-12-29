@@ -13,7 +13,7 @@ pnpm build:tencent
 
 rsync -az --checksum --chmod=D755,F644 \
   -e "ssh -o BatchMode=yes -o ConnectTimeout=15" \
-  dist/ tsy:/home/ubuntu/my_web/
+  dist/ tsy:/srv/sites/web/
 
 ssh -o BatchMode=yes -o ConnectTimeout=15 tsy \
-  'test -s /home/ubuntu/my_web/index.html && printf "Tencent Cloud deploy OK: /home/ubuntu/my_web/index.html\n"'
+  'test -s /srv/sites/web/index.html && printf "Tencent Cloud deploy OK: /srv/sites/web/index.html\n"'

@@ -15,14 +15,14 @@
 **内容已换成真实资料（2026-10-16 15:47）**，站点内已无占位串：
 
 - `content/site.yaml`：姓名 / 职位 / 机构 / 地点 / 邮箱 / 简介（`bio`）/ GitHub 与 Google Scholar 链接 / 5 篇博客外链；`selfAuthors` 用于论文作者行加粗。
-- `content/publications.bib`：9 条（8 篇已发表 + 1 篇 bioRxiv 预印本），**DOI 逐条经 Crossref 核验**；由 `scripts/sync_publications.py` 生成 `publications.json`。
+- `content/publications.bib`：10 条（9 篇已发表 + 1 篇 bioRxiv 预印本），**DOI 逐条经 Crossref 核验**；由 `scripts/sync_publications.py` 生成 `publications.json`。
 - `content/research/` 5 个研究方向、`content/software/` 5 个工具（bioRtools、biopytools、DeepBSA-rs、qPCRtools、ggmotif）。
 - `content/cv.yaml`：教育 3 条、工作 2 条、获奖 2 条；报告段（`talks`）为空，页面不渲染该标题。
 - `public/cv/cv-en.pdf` 与 `cv-zh.pdf`：由 `scripts/build_cv_pdf.py` 从上述数据生成（A4、中文字体已内嵌）；`public/avatar.jpg`、`public/favicon.svg`、`public/favicon.png` 已放。
 
 **GitHub Pages（2026-10-16）**：<https://lixiang117423.github.io/academic-site/> · 仓库 <https://github.com/lixiang117423/academic-site>。账号根域名已被既有 Hexo 博客占用，因此本站落到 `/academic-site/` 子路径。
 
-**腾讯云（2026-11-19）**：<http://134.175.142.146/web/>，服务器目录 `/home/ubuntu/my_web`，Nginx 只在 `/web/` 路径提供该静态站；根路径继续留给 `my_home` 等其他应用。推送到 `main` 后，`.github/workflows/deploy.yml` 会分别构建 GitHub Pages 子路径版和腾讯云 `/web/` 版，并同时发布两端。
+**腾讯云（2026-11-19）**：<http://134.175.142.146/web/>，服务器目录 `/srv/sites/web`，Nginx 只在 `/web/` 路径提供该静态站；根路径继续留给 `my_home` 等其他应用。推送到 `main` 后，`.github/workflows/deploy.yml` 会分别构建 GitHub Pages 子路径版和腾讯云 `/web/` 版，并同时发布两端。
 
 **待定**：域名（托管平台已定 GitHub Pages，境外托管不需要备案）。将来绑定自定义域、站点落到域名根路径时，把 `astro.config.mjs` 的 `site` 换成域名并删掉 `base` 一行即可——站内链接会随 `base` 自动跟随（见 `src/lib/base.ts`）。
 

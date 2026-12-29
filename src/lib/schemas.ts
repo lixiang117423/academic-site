@@ -14,6 +14,7 @@ export const localized = z.object({
 export const researchSchema = z.object({
   title: localized,
   summary: localized,
+  teaser: localized.optional(),
   order: z.number().int(),
   keywords: z.array(z.string()).default([]),
   image: z.string().optional(),

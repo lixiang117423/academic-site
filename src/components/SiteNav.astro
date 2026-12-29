@@ -21,7 +21,7 @@ const homeHref = locale === 'zh' ? '/zh/' : '/';
 const items = [
   { href: `${prefix}/about`, label: { en: 'About', zh: '关于' } },
   { href: `${prefix}/research`, label: { en: 'Research', zh: '研究方向' } },
-  { href: '/publications', label: { en: 'Publications', zh: 'Publications' } },
+  { href: '/publications', label: { en: 'Publications', zh: '论文' }, hreflang: 'en' },
   { href: `${prefix}/software`, label: { en: 'Software', zh: '软件' } },
   { href: `${prefix}/cv`, label: { en: 'CV', zh: '简历' } },
 ];
@@ -31,11 +31,13 @@ const items = [
 const current = stripBase(currentPath);
 const isCurrent = (path: string) =>
   current === path || current.startsWith(`${path}/`);
+const isHome = current.replace(/\/$/, '') === homeHref.replace(/\/$/, '');
 ---
 
-<nav class="site-nav wrap" aria-label="Primary">
-  {/* 站点身份兼首页入口：可视稿是静态稿，没有第二个页面可演示，故未画这一项 */}
-  <a class="site-name" href={href(homeHref)}>{pick(locale, site.name)}</a>
+<header class="nav-shell">
+<nav class="site-nav wrap" aria-label={pick(locale, { en: 'Primary', zh: '主导航' })}>
+  <a class="site-name" href={href(homeHref)} aria-current={isHome ? 'page' : undefined}>{pick(locale, site.name)}</a>
+  <div class="language"><LangSwitch locale={locale} currentPath={currentPath} /></div>
   <div class="nav-links">
     <ul>
       {
@@ -43,6 +45,7 @@ const isCurrent = (path: string) =>
           <li>
             <a
               href={href(item.href)}
+              hreflang={item.hreflang}
               aria-current={isCurrent(item.href) ? 'page' : undefined}
             >
               {pick(locale, item.label)}
@@ -60,58 +63,115 @@ const isCurrent = (path: string) =>
         </a>
       </li>
     </ul>
-    <LangSwitch locale={locale} currentPath={currentPath} />
   </div>
 </nav>
+</header>
 
 <style>
-  /* 可视稿 nav.site：顶部留白 2.5rem 取自可视稿 .screen 的上内边距（正式站点无 .screen 包裹层） */
+  /* 吸顶功能浮层：Apple Liquid Glass */
+  .nav-shell {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--glass-bg);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border-bottom: 0.5px solid var(--border);
+  }
+
   .site-nav {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    padding-block: 2.5rem 1rem;
-    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding-block: 0.5rem;
     font-family: var(--font-sans);
     font-size: var(--step-1);
   }
 
-  /* 站点名：比导航项大一档、加粗，读起来是身份而不是又一个链接 */
   .site-name {
-    font-size: var(--step1);
+    font-size: 1.05rem;
     font-weight: 600;
+    letter-spacing: -0.015em;
   }
 
   .nav-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 1rem;
+    justify-self: end;
   }
 
   ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.15rem;
+    gap: 0.25rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.25rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--radius-xs);
+    color: var(--text-muted);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.16s var(--ease-apple), color 0.16s var(--ease-apple);
+  }
+
+  .site-name {
+    padding-inline: 0.35rem;
+    color: var(--text);
+  }
+
+  a:hover {
+    background: var(--fill-2);
     color: var(--text);
     text-decoration: none;
   }
 
-  a:hover {
+  .nav-links a[aria-current='page'] {
+    background: var(--accent-wash);
     color: var(--accent);
-    text-decoration: underline;
+    font-weight: 600;
   }
 
-  a[aria-current='page'] {
-    color: var(--accent);
-    border-bottom: 2px solid var(--accent);
+  @media (max-width: 38rem) {
+    .site-nav {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.15rem 0.75rem;
+      padding-block: 0.45rem;
+    }
+
+    .nav-links {
+      grid-column: 1 / -1;
+      justify-self: stretch;
+    }
+
+    ul {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      gap: 0.2rem;
+    }
+
+    ul::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-links a {
+      white-space: nowrap;
+      padding-inline: 0.65rem;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .nav-shell {
+      background: var(--surface);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
   }
 </style>

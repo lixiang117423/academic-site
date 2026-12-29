@@ -1,8 +1,9 @@
 ---
-import { getSiteProfile, listPublications } from '../lib/data-source';
+import { getSiteProfile, listPublications, listResearch } from '../lib/data-source';
 import { pick } from '../lib/i18n';
 import { href } from '../lib/base';
 import { isExternal } from '../lib/links';
+import { emphasis } from '../lib/rich-text';
 import type { Locale } from '../lib/types';
 import PublicationList from './PublicationList.astro';
 
@@ -11,61 +12,84 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const site = await getSiteProfile();
-const featured = await listPublications({ featured: true, limit: 5 });
+const [site, featured, research] = await Promise.all([
+  getSiteProfile(),
+  listPublications({ featured: true, limit: 5 }),
+  listResearch(),
+]);
+const prefix = locale === 'zh' ? '/zh' : '';
+const researchPath = `${prefix}/research`;
+const projects = research.filter((item) => item.teaser).slice(0, 3);
 
 // 个人信息尚未提供时，site.yaml 的字段是占位串；只在字段是真实值时渲染链接与联系方式
 const hasEmail = site.email !== '' && !site.email.startsWith('TODO');
 const hasLinks = site.links.length > 0;
 ---
 
-<h1>{pick(locale, site.name)}</h1>
-<p class="lead">
-  {pick(locale, site.title)} · {pick(locale, site.affiliation)} · {site.location}
-</p>
+<section class="home-hero" aria-labelledby="home-title">
+  <div class="identity">
+    <h1 id="home-title">{pick(locale, site.name)}</h1>
+    <p class="lead">
+      {pick(locale, site.title)}<br />
+      {pick(locale, site.affiliation)}
+    </p>
+  </div>
 
-<p class="intro">{pick(locale, site.intro)}</p>
+  <figure class="companion">
+    <img
+      src={href('/dudu.jpg')}
+      alt={pick(locale, { en: 'Illustration of Dudu, a sitting gray-and-white cat', zh: '灰白小猫嘟嘟的坐姿插画' })}
+      width="1280"
+      height="1280"
+    />
+    <figcaption>{pick(locale, { en: 'Dudu', zh: '嘟嘟' })}</figcaption>
+  </figure>
+
+  <div class="hero-details">
+    <p class="intro">{pick(locale, site.intro)}</p>
+    <div class="hero-actions">
+      <a class="primary-action" href={href(researchPath)}>{pick(locale, { en: 'Explore the research', zh: '查看研究方向' })}</a>
+      <a href={href(`${prefix}/cv`)}>{pick(locale, { en: 'View CV', zh: '查看简历' })}</a>
+    </div>
+    {
+      (hasEmail || hasLinks) && (
+        <ul class="contact meta">
+          {hasEmail && <li><a href={`mailto:${site.email}`} rel="me">{pick(locale, { en: 'Email', zh: '邮件' })}</a></li>}
+          {site.links.map((link) => (
+            <li><a href={link.url} target={isExternal(link.url) ? '_blank' : undefined} rel="me noopener">{link.label}</a></li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</section>
 
 {
-  (hasEmail || hasLinks) && (
-    <p class="meta contact">
-      {[
-        ...(hasEmail
-          ? [{ href: `mailto:${site.email}`, label: site.email }]
-          : []),
-        ...site.links.map((link) => ({ href: link.url, label: link.label })),
-      ].map((item, index) => (
-        <>
-          {index > 0 && ' · '}
-          <a
-            href={item.href}
-            target={isExternal(item.href) ? '_blank' : undefined}
-            rel="me noopener"
-          >
-            {item.label}
-          </a>
-        </>
-      ))}
-    </p>
+  projects.length > 0 && (
+    <section class="home-section" aria-labelledby="projects-title">
+      <h2 id="projects-title">{pick(locale, { en: 'Selected research', zh: '代表研究方向' })}</h2>
+      <ul class="projects">
+        {projects.map((item) => (
+          <li>
+            <h3><a href={href(`${researchPath}/#${item.slug}`)} set:html={emphasis(pick(locale, item.title))} /></h3>
+            <p set:html={emphasis(pick(locale, item.teaser ?? item.summary))} />
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
-<hr />
-
-<h2>Selected publications</h2>
-<PublicationList
-  items={featured}
-  locale={locale}
-  selfAuthors={site.selfAuthors}
-  compact
-/>
-
-<p class="meta"><a href={href('/publications')}>All publications →</a></p>
+<section class="home-section" aria-labelledby="papers-title">
+  <h2 id="papers-title">{pick(locale, { en: 'Selected publications', zh: '精选论文' })}</h2>
+  <PublicationList items={featured} locale={locale} selfAuthors={site.selfAuthors} compact />
+  <p class="meta"><a href={href('/publications')} hreflang="en">{pick(locale, { en: 'All publications', zh: '全部论文（英文）' })}</a></p>
+</section>
 
 {
   site.featuredPosts.length > 0 && (
-    <>
-      <h2>Recent notes</h2>
+    <section class="home-section" aria-labelledby="notes-title">
+      <h2 id="notes-title">{pick(locale, { en: 'Recent notes', zh: '近期博客笔记' })}</h2>
       <ul class="notes">
         {site.featuredPosts.map((post) => (
           <li>
@@ -74,41 +98,262 @@ const hasLinks = site.links.length > 0;
               target={isExternal(post.url) ? '_blank' : undefined}
               rel="noopener"
             >
-              {post.title}
+              <span lang="zh-CN">{post.title}</span>
             </a>
             <span class="meta"> · {post.date}</span>
           </li>
         ))}
       </ul>
-    </>
+    </section>
   )
 }
 
 <style>
-  /*
-   * 区块顺序与间距照可视稿首页方案 A：姓名开场 → 导语 → 一句话研究方向 →
-   * 联系方式 → 分隔线 → 精选论文 → 「All publications →」→ 最新笔记
-   * （`featuredPosts` 为空时整段不渲染，页面不留空标题）。
-   */
-  h1 {
-    margin-block: 2.75rem 0.35rem;
+  .home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 10.5rem;
+    grid-template-areas: 'identity companion' 'details companion';
+    align-content: center;
+    align-items: start;
+    column-gap: clamp(1.5rem, 4vw, 3rem);
+    margin-top: 1.5rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow-card);
   }
 
-  /* 导语与研究方向句之间承接可视稿 `p { margin: 0 0 0.85rem }` 的节奏 */
+  .identity {
+    grid-area: identity;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    margin: 0 0 0.5rem;
+  }
+
+  .lead {
+    font-size: var(--step-1);
+    margin-bottom: 1rem;
+  }
+
+  .hero-details {
+    grid-area: details;
+  }
+
   .intro {
-    margin-bottom: 0.85rem;
+    font-size: 1.02rem;
+    line-height: 1.66;
+    margin-bottom: 1.25rem;
+    color: var(--text);
+  }
+
+  .hero-actions,
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    font-family: var(--font-sans);
+  }
+
+  .hero-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 2.5rem;
+    padding-inline: 1.1rem;
+    border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border);
+    font-size: var(--step-1);
+    font-weight: 500;
+    text-decoration: none;
+    background: var(--surface);
+    color: var(--text);
+    transition: transform 0.12s var(--ease-apple),
+      background-color 0.16s var(--ease-apple),
+      border-color 0.16s var(--ease-apple);
+  }
+
+  .hero-actions a:hover {
+    background: var(--fill-2);
+    border-color: var(--border-strong);
+  }
+
+  .hero-actions a:active {
+    transform: scale(0.98);
+  }
+
+  .hero-actions .primary-action {
+    background: var(--accent-fill);
+    border-color: transparent;
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+
+  .hero-actions .primary-action:hover {
+    background: var(--accent-hover);
+    border-color: transparent;
+    color: #ffffff;
   }
 
   .contact {
-    margin-block: 0 0;
+    margin: 0.85rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2rem;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .contact a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .companion {
+    grid-area: companion;
+    align-self: center;
+    margin: 0;
+  }
+
+  .companion img {
+    display: block;
+    width: 100%;
+    clip-path: circle(45.7% at 50% 50%);
+  }
+
+  .companion figcaption {
+    margin-top: 0.45rem;
+    font-family: var(--font-sans);
+    font-size: var(--step-1);
+    line-height: 1.45;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .home-section {
+    margin-top: 1.25rem;
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .home-section h2 {
+    margin: 0 0 1rem;
+  }
+
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .projects li {
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    transition: background-color 0.16s var(--ease-apple);
+  }
+
+  .projects li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .projects li:hover {
+    background: var(--fill-2);
+  }
+
+  .projects h3 {
+    margin: 0 0 0.35rem;
+    line-height: 1.42;
+    font-size: 1rem;
+  }
+
+  .projects h3 a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .projects h3 a:hover {
+    color: var(--accent);
+  }
+
+  .projects p {
+    margin: 0;
+    font-size: var(--step-1);
+    color: var(--text-muted);
   }
 
   .notes {
     margin: 0;
-    padding-left: 1.2rem;
+    padding: 0;
+    list-style: none;
   }
 
   .notes li {
-    margin-bottom: 0.25rem;
+    padding: 0.65rem 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .notes li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .notes a {
+    color: var(--text);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .notes a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  @media (min-width: 44rem) {
+    .home-hero {
+      grid-template-columns: minmax(0, 1fr) 11.5rem;
+    }
+
+    .intro {
+      max-inline-size: 54ch;
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .home-hero {
+      grid-template-columns: minmax(0, 1fr) minmax(6rem, 28%);
+      grid-template-areas: 'identity companion' 'details details';
+      gap: 0.85rem 1rem;
+      border-radius: 22px;
+    }
+
+    .identity {
+      align-self: center;
+    }
+
+    .identity .lead {
+      margin-bottom: 0;
+    }
+
+    .projects {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

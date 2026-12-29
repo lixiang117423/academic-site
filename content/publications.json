@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-10-16T15:38:44+08:00",
+  "generated_at": "2026-12-30T07:01:40+08:00",
   "source": "content/publications.bib",
-  "count": 9,
+  "count": 10,
   "items": [
     {
       "id": "demita2026acuce",
@@ -98,6 +98,41 @@
       ],
       "featured": true,
       "authorRole": "corresponding"
+    },
+    {
+      "id": "ma2026jafc",
+      "title": "5-Keto-D-Gluconic Acid from Pine Needle Mulch as a Natural Prebiotic-Like Compound Modulating the Panax notoginseng Soil Microbiome",
+      "authors": [
+        "Ma, Linna",
+        "Li, Xiang",
+        "Li, Yi",
+        "Duan, Xiaoli",
+        "Wu, Can",
+        "Luo, Yu",
+        "Zhao, Zhixin",
+        "Qin, Yanqiu",
+        "Huang, Huichuan",
+        "Zhang, Zhiping",
+        "Zhu, Shusheng",
+        "Li, Yingbin"
+      ],
+      "year": 2026,
+      "venue": "Journal of Agricultural and Food Chemistry",
+      "type": "journal",
+      "doi": "10.1021/acs.jafc.6c10999",
+      "url": null,
+      "code": null,
+      "pdf": null,
+      "keywords": [
+        "5-Keto-D-gluconic acid",
+        "soil metabolomics",
+        "natural prebiotic-like compound",
+        "plant-microbe interactions",
+        "Panax notoginseng",
+        "pine needle mulch"
+      ],
+      "featured": true,
+      "authorRole": "co-first"
     },
     {
       "id": "ma2025blueberrysoybean",

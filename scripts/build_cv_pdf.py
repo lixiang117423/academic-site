@@ -2,7 +2,7 @@
 
 用法：
     /Users/lixiang/miniforge3/envs/python/bin/python3 \
-        /Users/lixiang/NutstoreFiles/03.编程相关/my_academic_web/scripts/build_cv_pdf.py
+        /Users/lixiang/Work/02_software/05_myapp/web/my_academic_web/scripts/build_cv_pdf.py
 
 数据来源（全部取自仓库内的唯一权威源，不额外维护副本）：
     content/site.yaml           姓名 / 职位 / 机构 / 联系方式 / 链接
@@ -32,7 +32,7 @@ from pathlib import Path
 import bibtexparser
 import yaml
 
-PROJECT_ROOT = Path("/Users/lixiang/NutstoreFiles/03.编程相关/my_academic_web")
+PROJECT_ROOT = Path("/Users/lixiang/Work/02_software/05_myapp/web/my_academic_web")
 CONTENT = PROJECT_ROOT / "content"
 OUT_DIR = PROJECT_ROOT / "public" / "cv"
 WORK_DIR = Path.home() / "tmp" / "my_academic_web_cv"

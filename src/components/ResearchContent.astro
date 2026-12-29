@@ -12,41 +12,89 @@ const { locale } = Astro.props;
 const items = await listResearch();
 ---
 
-<h1>{pick(locale, { en: 'Research', zh: '研究方向' })}</h1>
+<header class="page-header">
+  <h1>{pick(locale, { en: 'Research', zh: '研究方向' })}</h1>
+  {items.length > 0 && (
+    <p class="meta">
+      {pick(locale, {
+        en: `${items.length} active research themes`,
+        zh: `共 ${items.length} 个主要研究方向`,
+      })}
+    </p>
+  )}
+</header>
 
 {items.length === 0 && (
-  <p class="meta">
-    {pick(locale, {
-      en: 'No research directions yet.',
-      zh: '研究方向待补充。',
-    })}
-  </p>
+  <section class="surface-card">
+    <p class="meta">
+      {pick(locale, {
+        en: 'No research directions yet.',
+        zh: '研究方向待补充。',
+      })}
+    </p>
+  </section>
 )}
 
-{items.map((item) => (
-  <section>
-    <h2 set:html={emphasis(pick(locale, item.title))} />
-    <p set:html={emphasis(pick(locale, item.summary))} />
+{items.map((item, idx) => (
+  <section id={item.slug} class="surface-card research-card">
+    <div class="research-head">
+      <span class="research-idx">{String(idx + 1).padStart(2, '0')}</span>
+      <h2 set:html={emphasis(pick(locale, item.title))} />
+    </div>
+    <p class="prose research-summary" set:html={emphasis(pick(locale, item.summary))} />
     {
       item.keywords.length > 0 && (
-        <p class="meta" set:html={emphasis(item.keywords.join(' · '))} />
+        <p class="meta research-keywords" set:html={emphasis(item.keywords.join(' · '))} />
       )
     }
   </section>
 ))}
 
 <style>
-  h1 {
-    font-size: var(--step3);
-    margin-block: 3rem 1rem;
+  .research-card {
+    scroll-margin-top: 4.5rem;
   }
 
-  h2 {
+  .research-head {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .research-idx {
+    font-family: var(--font-mono);
+    font-size: var(--step-1);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-faint);
+  }
+
+  .research-head h2 {
+    margin: 0;
     font-size: var(--step2);
-    margin-block: 2.5rem 0.5rem;
   }
 
-  section p {
-    margin-block: 0 0.5rem;
+  .research-summary {
+    margin: 0;
+    padding-left: 2.75rem;
+  }
+
+  .research-keywords {
+    margin: 1rem 0 0;
+    padding: 0.75rem 0 0 2.75rem;
+    border-top: 0.5px solid var(--border);
+  }
+
+  @media (max-width: 34rem) {
+    .research-head {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.2rem;
+    }
+
+    .research-summary,
+    .research-keywords {
+      padding-left: 0;
+    }
   }
 </style>

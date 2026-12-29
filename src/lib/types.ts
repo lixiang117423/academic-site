@@ -34,6 +34,7 @@ export interface ResearchItem {
   slug: string;
   title: Localized;
   summary: Localized;
+  teaser?: Localized;
   order: number;
   keywords: string[];
   image?: string;

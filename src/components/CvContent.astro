@@ -24,56 +24,120 @@ const sections: {
 const renderPeriod = (entry: CvEntry) => `${entry.start}–${entry.end}`;
 ---
 
-<h1>{pick(locale, { en: 'CV', zh: '简历' })}</h1>
-
-<p class="meta">
-  <a href={href('/cv/cv-en.pdf')} target="_blank" rel="noopener"
-    >Download CV (English, PDF)</a
-  >
-  {' · '}
-  <a href={href('/cv/cv-zh.pdf')} target="_blank" rel="noopener"
-    >下载简历（中文，PDF）</a
-  >
-</p>
+<header class="page-header cv-header">
+  <div>
+    <h1>{pick(locale, { en: 'CV', zh: '简历' })}</h1>
+    <p class="meta">
+      {pick(locale, {
+        en: 'Curriculum vitae · PDF versions available in English and Chinese',
+        zh: '个人学术履历 · 提供中英文 PDF 下载',
+      })}
+    </p>
+  </div>
+  <div class="cv-downloads">
+    <a class="action-btn action-btn-primary" href={href('/cv/cv-en.pdf')} target="_blank" rel="noopener">
+      Download CV (English, PDF)
+    </a>
+    <a class="action-btn" href={href('/cv/cv-zh.pdf')} target="_blank" rel="noopener">
+      下载简历（中文，PDF）
+    </a>
+  </div>
+</header>
 
 {sections.map((section) => {
   const entries = cv[section.key] as CvEntry[];
   return entries.length > 0 ? (
-    <>
-      <h2>{pick(locale, section.heading)}</h2>
-      <ul>
+    <section class="surface-card">
+      <div class="section-head">
+        <h2>{pick(locale, section.heading)}</h2>
+        <span class="section-count">{entries.length}</span>
+      </div>
+      <ul class="cv-list">
         {entries.map((entry) => (
           <li>
-            <span class="meta">{renderPeriod(entry)}</span>{' '}
-            <strong>{pick(locale, entry.title)}</strong>,{' '}
-            {pick(locale, entry.org)}
-            {entry.note && (
-              <span class="meta"> — {pick(locale, entry.note)}</span>
-            )}
+            <div class="cv-period">{renderPeriod(entry)}</div>
+            <div class="cv-detail">
+              <div class="cv-title">{pick(locale, entry.title)}</div>
+              <div class="cv-org">
+                {pick(locale, entry.org)}
+                {entry.note && (
+                  <span class="cv-note"> · {pick(locale, entry.note)}</span>
+                )}
+              </div>
+            </div>
           </li>
         ))}
       </ul>
-    </>
+    </section>
   ) : null;
 })}
 
 <style>
-  h1 {
-    font-size: var(--step3);
-    margin-block: 3rem 0.5rem;
+  .cv-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
   }
 
-  h2 {
-    font-size: var(--step2);
-    margin-block: 2.5rem 0.5rem;
+  .cv-downloads {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 
-  ul {
+  .cv-list {
+    list-style: none;
     margin: 0;
-    padding-left: 1.25rem;
+    padding: 0;
   }
 
-  li {
-    margin-bottom: 0.4rem;
+  .cv-list li {
+    display: grid;
+    grid-template-columns: 11.25rem minmax(0, 1fr);
+    gap: 0.25rem 1.25rem;
+    padding: 0.85rem 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .cv-list li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .cv-period {
+    font-family: var(--font-mono);
+    font-size: var(--step-1);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--text-faint);
+    padding-top: 0.1rem;
+  }
+
+  .cv-title {
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  .cv-org {
+    font-size: var(--step-1);
+    color: var(--text-muted);
+    margin-top: 0.15rem;
+  }
+
+  .cv-note {
+    color: var(--text-faint);
+  }
+
+  @media (max-width: 38rem) {
+    .cv-list li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cv-period {
+      padding-top: 0;
+    }
   }
 </style>

@@ -51,17 +51,23 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
-  /*
-   * 可视稿 footer.site：用上边框充当分隔线（不再另插 <hr>），无衬线小字号；
-   * 下内边距 4rem 承接可视稿 .screen 的底部留白。链接色沿用全局 a 的强调色
-   * （可视稿 footer 只把正文设成弱化色，链接仍是 accent，故此处不覆盖 a 的颜色）。
-   */
   .site-footer {
     margin-top: var(--gap-lg);
-    padding-block: 2rem 4rem;
-    border-top: 1px solid var(--border);
+    padding-block: 1.75rem 3.5rem;
+    border-top: 0.5px solid var(--border);
     font-family: var(--font-sans);
     font-size: var(--step-1);
     color: var(--text-muted);
+  }
+
+  .site-footer a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.16s var(--ease-apple);
+  }
+
+  .site-footer a:hover {
+    color: var(--accent);
+    text-decoration: underline;
   }
 </style>

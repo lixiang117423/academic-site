@@ -1,7 +1,6 @@
 /*
  * 全局基础样式：由 src/layouts/BaseLayout.astro 引入（全站唯一 CSS 入口）。
- * 元素级排版节奏与配色均照可视稿 docs/design-mockups/01_页面设计_初稿.html；
- * 论文列表 / 软件列表 / 履历 / 研究方向等页面级样式由 Task 6–9 各自的页面负责。
+ * 统一全站 Apple HIG 卡片分层、CJK 排版节奏、tabular-nums 与键盘焦点规范。
  */
 @import "./tokens.css";
 
@@ -19,29 +18,38 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: var(--step0);
-  line-height: 1.7;
+  line-height: 1.66;
+  line-break: strict;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-/* 标题样式来自可视稿：结构靠字号与间距建立，不用卡片、圆角、阴影 */
 h1 {
+  font-family: var(--font-serif);
   font-size: var(--step3);
-  line-height: 1.2;
-  margin: 2.75rem 0 0.35rem;
-  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin: 1.75rem 0 0.5rem;
+  font-weight: 700;
 }
 
 h2 {
+  font-family: var(--font-sans);
   font-size: var(--step2);
-  margin: 2.75rem 0 0.6rem;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  margin: 2rem 0 0.75rem;
   font-weight: 600;
 }
 
 h3 {
   font-size: var(--step1);
-  margin: 1.75rem 0 0.25rem;
+  line-height: 1.4;
+  margin: 1.25rem 0 0.35rem;
   font-weight: 600;
 }
 
@@ -51,43 +59,137 @@ p {
 
 a {
   color: var(--accent);
-  text-underline-offset: 0.18em;
+  text-underline-offset: 0.22em;
 }
 
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline: 2px solid var(--accent-fill);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
-/* 图片类素材不得撑破 375px 视口（Task 8/9 接入配图时的兜底） */
 img,
 svg {
   max-width: 100%;
   height: auto;
 }
 
-/* 单栏定宽容器：正文行宽 40rem 减去左右各 1.25rem 留白 */
 .wrap {
   max-width: var(--measure);
   margin-inline: auto;
-  padding-inline: 1.25rem;
+  padding-inline: clamp(1rem, 3.2vw, 1.5rem);
 }
 
-/* 元数据与辅助文字：无衬线、小一号、弱化色 */
+.prose {
+  max-inline-size: var(--prose-measure);
+}
+
 .meta {
   font-family: var(--font-sans);
   font-size: var(--step-1);
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
-  margin: 0 0 0.15rem;
+  margin: 0 0 0.25rem;
 }
 
-/* 导语（姓名下方的那句话） */
 .lead {
   font-family: var(--font-sans);
   font-size: var(--step0);
   color: var(--text-muted);
   margin: 0 0 1.25rem;
+}
+
+/* 全站统一页面顶栏与不透明内容卡片（与首页保持完全一致的分层语言） */
+.page-header {
+  margin: 1.75rem 0 1.25rem;
+}
+
+.page-header h1 {
+  margin: 0 0 0.35rem;
+}
+
+.page-header .meta {
+  margin: 0;
+}
+
+.surface-card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.surface-card + .surface-card {
+  margin-top: 1.25rem;
+}
+
+.surface-card > h2:first-child {
+  margin-top: 0;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.section-head h2 {
+  margin: 0;
+}
+
+.section-count {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-faint);
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.5rem;
+  padding-inline: 1rem;
+  border-radius: var(--radius-sm);
+  border: 0.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--step-1);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.16s var(--ease-apple),
+    border-color 0.16s var(--ease-apple),
+    color 0.16s var(--ease-apple),
+    transform 0.12s var(--ease-apple);
+}
+
+.action-btn:hover {
+  background: var(--fill-2);
+  border-color: var(--border-strong);
+  text-decoration: none;
+}
+
+.action-btn:active {
+  transform: scale(0.98);
+}
+
+.action-btn-primary {
+  background: var(--accent-fill);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.action-btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: transparent;
+  color: #ffffff;
 }
 
 code,
@@ -97,25 +199,40 @@ pre {
 }
 
 pre {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  padding: 0.7rem 0.85rem;
-  margin: 0.6rem 0 0.5rem;
+  background: var(--surface-2);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0;
   overflow-x: auto;
 }
 
 hr {
   border: 0;
-  border-top: 1px solid var(--border);
-  margin: 2.5rem 0;
+  border-top: 0.5px solid var(--border);
+  margin: 2rem 0;
 }
 
-/* 动效克制：只保留回应式交互，不做入场动画 */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --text: #000000;
+    --text-muted: #2c2c2e;
+    --border: rgba(0, 0, 0, 0.28);
+  }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --text: #ffffff;
+    --text-muted: #d1d1d6;
+    --border: rgba(255, 255, 255, 0.30);
   }
 }

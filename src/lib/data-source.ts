@@ -32,6 +32,7 @@ export async function listResearch(): Promise<ResearchItem[]> {
     slug: entry.id,
     title: entry.data.title,
     summary: entry.data.summary,
+    teaser: entry.data.teaser,
     order: entry.data.order,
     keywords: entry.data.keywords,
     image: entry.data.image,

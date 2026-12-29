@@ -19,3 +19,6 @@ dist/
 __pycache__/
 *.pyc
 .venv/
+
+# 本地临时构建与备份目录
+tmp/

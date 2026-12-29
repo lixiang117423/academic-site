@@ -10,71 +10,248 @@ interface Props {
 
 const { locale } = Astro.props;
 const items = await listSoftware();
+const copyLabel = pick(locale, { en: 'Copy', zh: '复制' });
+const copiedLabel = pick(locale, { en: 'Copied', zh: '已复制' });
+const copyFallback = pick(locale, {
+  en: 'Could not copy automatically. Copy the selected command manually.',
+  zh: '未能自动复制，请手动复制已选中的命令。',
+});
 ---
 
-<h1>{pick(locale, { en: 'Software', zh: '软件' })}</h1>
+<header class="page-header">
+  <h1>{pick(locale, { en: 'Software', zh: '软件' })}</h1>
+  {items.length > 0 && (
+    <p class="meta">
+      {pick(locale, {
+        en: `${items.length} open-source packages and tools`,
+        zh: `共 ${items.length} 个开源工具包`,
+      })}
+    </p>
+  )}
+</header>
 
 {items.length === 0 && (
-  <p class="meta">
-    {pick(locale, { en: 'No software entries yet.', zh: '软件条目待补充。' })}
-  </p>
+  <section class="surface-card">
+    <p class="meta">
+      {pick(locale, { en: 'No software entries yet.', zh: '软件条目待补充。' })}
+    </p>
+  </section>
 )}
 
 {items.map((item) => (
-  <article>
-    <h2>
-      {item.name}
-      <span class="meta"> · {item.language}</span>
-    </h2>
-    <p>{pick(locale, item.tagline)}</p>
-    {item.install && <pre><code>{item.install}</code></pre>}
-    <p class="meta">
-      <a
-        href={item.repo}
-        target={isExternal(item.repo) ? '_blank' : undefined}
-        rel="noopener"
-      >
-        Repository
-      </a>
-      {
-        item.docs && (
-          <>
-            {' · '}
-            <a
-              href={item.docs}
-              target={isExternal(item.docs) ? '_blank' : undefined}
-              rel="noopener"
-            >
-              Docs
-            </a>
-          </>
-        )
-      }
-    </p>
+  <article class="surface-card software-card">
+    <div class="software-head">
+      <div class="software-title">
+        <h2>{item.name}</h2>
+        <span class="lang-tag">{item.language}</span>
+      </div>
+      <p class="meta software-links">
+        <a
+          href={item.repo}
+          target={isExternal(item.repo) ? '_blank' : undefined}
+          rel="noopener"
+        >
+          Repository
+        </a>
+        {
+          item.docs && (
+            <>
+              {' · '}
+              <a
+                href={item.docs}
+                target={isExternal(item.docs) ? '_blank' : undefined}
+                rel="noopener"
+              >
+                Docs
+              </a>
+            </>
+          )
+        }
+      </p>
+    </div>
+    <p class="prose software-tagline">{pick(locale, item.tagline)}</p>
+    {item.install && (
+      <div class="install-command" data-install-command>
+        <pre><code>{item.install}</code></pre>
+        <button
+          type="button"
+          class="copy-command"
+          aria-label={pick(locale, { en: `Copy ${item.name} install command`, zh: `复制 ${item.name} 安装命令` })}
+          data-copy-command
+          hidden
+        >{copyLabel}</button>
+        <span class="copy-status" role="status" data-copy-status data-copied={copiedLabel} data-failed={copyFallback}></span>
+      </div>
+    )}
   </article>
 ))}
 
+<script>
+  function selectCommand(command: HTMLElement): void {
+    const selection = window.getSelection();
+    if (!selection) return;
+    const range = document.createRange();
+    range.selectNodeContents(command);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+
+  async function copyCommand(command: HTMLElement, button: HTMLButtonElement): Promise<boolean> {
+    const text = command.textContent ?? '';
+    if (window.isSecureContext && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        return copyWithSelection(command, button, text);
+      }
+    }
+    return copyWithSelection(command, button, text);
+  }
+
+  function copyWithSelection(command: HTMLElement, button: HTMLButtonElement, text: string): boolean {
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.readOnly = true;
+    field.tabIndex = -1;
+    field.style.cssText = 'position:fixed;inset:0 auto auto 0;opacity:0;pointer-events:none';
+    document.body.append(field);
+
+    let copied = false;
+    try {
+      field.focus({ preventScroll: true });
+      field.select();
+      field.setSelectionRange(0, text.length);
+      copied = document.execCommand('copy');
+    } catch {
+      copied = false;
+    } finally {
+      field.remove();
+      button.focus({ preventScroll: true });
+    }
+
+    if (!copied) selectCommand(command);
+    return copied;
+  }
+
+  for (const container of document.querySelectorAll('[data-install-command]')) {
+    const command = container.querySelector<HTMLElement>('code');
+    const button = container.querySelector<HTMLButtonElement>('[data-copy-command]');
+    const status = container.querySelector<HTMLElement>('[data-copy-status]');
+    if (!command || !button || !status) continue;
+
+    let reset: number | undefined;
+    button.addEventListener('click', async () => {
+      window.clearTimeout(reset);
+      status.textContent = '';
+      const copied = await copyCommand(command, button);
+      status.textContent = (copied ? status.dataset.copied : status.dataset.failed) ?? '';
+      if (copied) {
+        reset = window.setTimeout(() => { status.textContent = ''; }, 2500);
+      }
+    });
+    button.hidden = false;
+  }
+</script>
+
 <style>
-  h1 {
-    font-size: var(--step3);
-    margin-block: 3rem 1rem;
+  .software-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.5rem;
   }
 
-  h2 {
+  .software-title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  .software-title h2 {
+    margin: 0;
     font-size: var(--step2);
-    margin-block: 2.5rem 0.5rem;
   }
 
-  article {
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--border);
+  .lang-tag {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-faint);
+    border: 0.5px solid var(--border);
+    border-radius: 6px;
+    padding: 0.08rem 0.45rem;
   }
 
-  article:last-of-type {
-    border-bottom: 0;
+  .software-links {
+    margin: 0;
   }
 
-  article p {
-    margin-block: 0 0.5rem;
+  .software-links a {
+    text-decoration: none;
+  }
+
+  .software-links a:hover {
+    text-decoration: underline;
+  }
+
+  .software-tagline {
+    margin: 0 0 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .install-command {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: 0.35rem 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .install-command pre {
+    margin: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .copy-command {
+    min-inline-size: 4.25rem;
+    min-block-size: 2.5rem;
+    padding-inline: 0.85rem;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-xs);
+    background: var(--surface);
+    color: var(--text);
+    font: 500 var(--step-1) var(--font-sans);
+    cursor: pointer;
+    transition: background-color 0.16s var(--ease-apple),
+      border-color 0.16s var(--ease-apple);
+  }
+
+  .copy-command:hover {
+    background: var(--fill-2);
+    border-color: var(--border-strong);
+  }
+
+  .copy-status {
+    grid-column: 1 / -1;
+    font: var(--step-1) var(--font-sans);
+    color: var(--text-muted);
+  }
+
+  .copy-status:empty {
+    position: absolute;
+  }
+
+  @media (max-width: 34rem) {
+    .install-command {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .copy-command {
+      justify-self: end;
+    }
   }
 </style>

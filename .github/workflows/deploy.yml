@@ -82,7 +82,7 @@ jobs:
         run: |
           rsync -az --checksum --chmod=D755,F644 \
             -e "ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=yes" \
-            tencent-site/ "$TENCENT_USER@$TENCENT_HOST:/home/ubuntu/my_web/"
+            tencent-site/ "$TENCENT_USER@$TENCENT_HOST:/srv/sites/web/"
           ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=yes \
             "$TENCENT_USER@$TENCENT_HOST" \
-            'test -s /home/ubuntu/my_web/index.html'
+            'test -s /srv/sites/web/index.html'

@@ -22,90 +22,138 @@ const avatarAlt = pick(locale, {
 });
 ---
 
-<header class="about-head">
-  <img
-    class="avatar"
-    src={href('/avatar.jpg')}
-    width="132"
-    height="132"
-    alt={avatarAlt}
-  />
-  <div>
-    <h1>{pick(locale, { en: 'About', zh: '关于' })}</h1>
-    <p>
-      {pick(locale, site.name)} · {pick(locale, site.title)} · {pick(
-        locale,
-        site.affiliation
-      )}
-    </p>
-  </div>
-</header>
+<section class="surface-card about-card" aria-labelledby="about-title">
+  <header class="about-head">
+    <img
+      class="avatar"
+      src={href('/avatar.jpg')}
+      width="132"
+      height="132"
+      alt={avatarAlt}
+    />
+    <div class="about-identity">
+      <h1 id="about-title">{pick(locale, { en: 'About', zh: '关于' })}</h1>
+      <p class="about-role">
+        {pick(locale, site.name)} · {pick(locale, site.title)}
+      </p>
+      <p class="meta">{pick(locale, site.affiliation)}</p>
+    </div>
+  </header>
 
-<p>
-  <span set:html={emphasis(pick(locale, site.bio))} />
-</p>
+  <p class="prose about-bio">
+    <span set:html={emphasis(pick(locale, site.bio))} />
+  </p>
+</section>
 
-<h2>{pick(locale, { en: 'Contact', zh: '联系方式' })}</h2>
-<ul>
-  {hasEmail && (
+<section class="surface-card" aria-labelledby="contact-title">
+  <h2 id="contact-title">{pick(locale, { en: 'Contact', zh: '联系方式' })}</h2>
+  <ul class="contact-list">
+    {hasEmail && (
+      <li>
+        <span class="contact-label">{pick(locale, { en: 'Email', zh: '邮箱' })}</span>
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+      </li>
+    )}
+    {site.links.map((link) => (
+      <li>
+        <span class="contact-label">{link.label}</span>
+        <a
+          href={link.url}
+          target={isExternal(link.url) ? '_blank' : undefined}
+          rel="me noopener"
+        >
+          {link.url.replace(/^https?:\/\//, '')}
+        </a>
+      </li>
+    ))}
     <li>
-      <a href={`mailto:${site.email}`}>{site.email}</a>
-    </li>
-  )}
-  {site.links.map((link) => (
-    <li>
+      <span class="contact-label">{pick(locale, { en: 'Blog', zh: '博客' })}</span>
       <a
-        href={link.url}
-        target={isExternal(link.url) ? '_blank' : undefined}
+        href={site.blog.url}
+        target={isExternal(site.blog.url) ? '_blank' : undefined}
         rel="me noopener"
       >
-        {link.label}
+        {pick(locale, site.blog.label)}
       </a>
     </li>
-  ))}
-  <li>
-    <a
-      href={site.blog.url}
-      target={isExternal(site.blog.url) ? '_blank' : undefined}
-      rel="me noopener"
-    >
-      {pick(locale, site.blog.label)}
-    </a>
-  </li>
-</ul>
+  </ul>
+</section>
 
 <style>
-  /*
-   * 头像与身份行并排；窄屏自动换行堆叠。不设圆角与阴影——与 spec §9.1
-   * 「结构靠排版建立，不靠卡片、圆角、阴影」一致，只留一条极细边框。
-   */
+  .about-card {
+    margin-top: 1.5rem;
+  }
+
   .about-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 1.25rem;
-    margin-block: 3rem 1rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 0.5px solid var(--border);
   }
 
   .avatar {
     flex: none;
-    width: 8.25rem;
-    height: auto;
-    border: 1px solid var(--border);
+    width: 6.5rem;
+    height: 6.5rem;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 0.5px solid var(--border);
   }
 
-  h1 {
+  .about-identity h1 {
     font-size: var(--step3);
-    margin: 0 0 0.35rem;
+    margin: 0 0 0.25rem;
   }
 
-  h2 {
-    font-size: var(--step2);
-    margin-block: 2.5rem 0.5rem;
+  .about-role {
+    margin: 0 0 0.2rem;
+    font-weight: 500;
+    color: var(--text);
   }
 
-  ul {
+  .about-bio {
+    margin: 1.25rem 0 0;
+  }
+
+  .contact-list {
+    list-style: none;
     margin: 0;
-    padding-left: 1.25rem;
+    padding: 0;
+  }
+
+  .contact-list li {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+    padding: 0.65rem 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .contact-list li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .contact-label {
+    font-size: var(--step-1);
+    color: var(--text-muted);
+  }
+
+  .contact-list a {
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  .contact-list a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 34rem) {
+    .contact-list li {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

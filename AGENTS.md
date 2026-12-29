@@ -7,7 +7,7 @@
 ## 项目根路径
 
 - 本地根目录（脚本一律用绝对路径、禁止相对路径与 `~`）：
-  `/Users/lixiang/NutstoreFiles/03.编程相关/my_academic_web`
+  `/Users/lixiang/Work/02_software/05_myapp/web/my_academic_web`
 - 超算端根目录：**无**（纯静态网站，不涉及超算）
 - 超算访问方式：**无**
 
@@ -24,7 +24,7 @@
 
 ## 设计文档
 
-- 设计方案（唯一权威）：`/Users/lixiang/NutstoreFiles/03.编程相关/my_academic_web/docs/superpowers/specs/2026-10-15-academic-site-design.md`
+- 设计方案（唯一权威）：`/Users/lixiang/Work/02_software/05_myapp/web/my_academic_web/docs/superpowers/specs/2026-10-15-academic-site-design.md`
 - 后续实现计划放同目录，按日期前缀编号。
 
 ## 本项目约定（覆盖模板中的生信目录规范）
@@ -51,8 +51,8 @@
 
 ## 待确认事项
 
-- **托管平台**：**双端发布（2026-11-19）**——GitHub Pages 项目站点 <https://lixiang117423.github.io/academic-site/>，腾讯云子路径站点 <http://134.175.142.146/web/>（服务器目录 `/home/ubuntu/my_web`，`ssh tsy` 访问）。发布流水线为 `.github/workflows/deploy.yml`：push `main` → 测试 → 分别构建 GitHub 子路径版与腾讯云 `/web/` 版 → 同时发布两端。
+- **托管平台**：**双端发布（2026-11-19）**——GitHub Pages 项目站点 <https://lixiang117423.github.io/academic-site/>，腾讯云子路径站点 <http://134.175.142.146/web/>（服务器目录 `/srv/sites/web`，`ssh tsy` 访问）。发布流水线为 `.github/workflows/deploy.yml`：push `main` → 测试 → 分别构建 GitHub 子路径版与腾讯云 `/web/` 版 → 同时发布两端。
 - **构建路径**：默认 `pnpm build` 使用 `SITE_BASE=/academic-site`、`SITE_URL=https://lixiang117423.github.io`；腾讯云用 `pnpm build:tencent`（`SITE_BASE=/web`、`SITE_URL=http://134.175.142.146`）。站内绝对链接仍必须走 `src/lib/base.ts` 的 `href()`。
-- **根路径约束**：`http://134.175.142.146/` 与 `/home` 等路径属于既有应用，不得被学术主页占用；Nginx 只把 `/web/` 映射到 `/home/ubuntu/my_web`。
+- **根路径约束**：`http://134.175.142.146/` 与 `/home` 等路径属于既有应用，不得被学术主页占用；Nginx 只把 `/web/` 映射到 `/srv/sites/web`。
 - **站点展示信息**：**已填（2026-10-16）**，取值与来源逐条登记在 `CHANGELOG.md` 同时间条目。ORCID 未检索到公开记录（用户称有 Google Scholar，按本机 Arc 浏览历史定位并写入 `content/site.yaml`）。
 - **坚果云排除项**：`node_modules/`、`dist/`、`.astro/` 的具体排除入口以客户端为准。
